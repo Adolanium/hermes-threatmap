@@ -42,12 +42,13 @@ Unofficial community plugin; not affiliated with or endorsed by Check Point Soft
 | ![Inspecting the United States](assets/screenshot-country.webp) | ![An attack's details](assets/screenshot-event.webp) |
 
 It follows your Hermes theme (dark and light, every colour comes from theme variables), respects
-reduced motion (arcs draw in place, no camera flights or spin), works in split tiles and narrow
-panes, and stops all network, timers and GPU work when you leave the page or the window is hidden.
+reduced motion (arcs draw in place, no camera flights or spin), and works in split tiles and narrow
+panes. The globe draws nothing while the window is hidden. The feed stops 30 s after you leave the
+page; while the page stays open in a hidden window, it keeps running.
 
 ## Install
 
-Requires Hermes Agent 0.22.2 or newer with Hermes Desktop.
+Requires Hermes Agent 1.1.0 or newer with Hermes Desktop.
 
 1. Put this folder in your Hermes plugins directory, e.g. clone it:
 
@@ -80,12 +81,15 @@ Live data comes from the Server-Sent Events stream behind
 - **It isn't an official API.** Check Point does not document or license it; it can change or stop
   at any time.
 - **Check Point's [website terms](https://www.checkpoint.com/privacy/terms/) restrict automated
-  access** and reuse of site materials. The page asks for your consent first and is meant for
-  personal, informational viewing. Get Check Point's permission before redistributing the data or
-  using it commercially.
+  access** and reuse of site materials. The page asks for your consent once, remembers it, and is
+  meant for personal, informational viewing. Get Check Point's permission before redistributing the
+  data or using it commercially.
 - **It connects through your own gateway, only while the page is open.** One upstream connection
-  is shared by every open window, closed 45 s after the last poll. Nothing is stored on disk or sent
-  anywhere else; requests identify themselves as `hermes-threatmap`.
+  is shared by every open window, closed 45 s after the last poll. The gateway contacts only
+  `threatmap-api.checkpoint.com`: the stream, the daily rankings, and the two-letter code of a
+  country you open. Requests identify themselves as `hermes-threatmap`.
+- **No feed data is stored on disk.** The page keeps your choices (live or demo, consent, filters,
+  globe options) in Hermes Desktop's plugin storage. There is no telemetry.
 
 Full findings (endpoints, event schema, rates, limits and alternatives) are in
 [docs/data-source.md](docs/data-source.md).
@@ -128,8 +132,10 @@ Python tests (feed parsing, validation, buffering, reconnects, lookups):
 
 ```bash
 python -m pip install pytest httpx fastapi
-python -m pytest
+python -m pytest tests
 ```
+
+The package and route tests need Hermes' own Python environment and are skipped elsewhere.
 
 To develop against a running Hermes, link the checkout into your plugins directory (a symlink, or a
 directory junction on Windows). Desktop then hot-reloads `desktop/plugin.js` on every build.
